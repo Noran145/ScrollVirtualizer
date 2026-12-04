@@ -1051,6 +1051,28 @@ namespace NoranDev.ScrollVirtualizer
             }
 
             UpdateAssignedCells();
+            UpdateActiveCellRects();
+        }
+
+        /// <summary>
+        /// Recalculate position and size of cells kept visible across a relayout
+        /// (cell positions may depend on item count, e.g. alignIncompleteLine)
+        /// </summary>
+        private void UpdateActiveCellRects()
+        {
+            var cellSize = GetCellSize();
+            for (var i = 0; i < _cells.Count; i++)
+            {
+                var cell = _cells[i];
+                if (!cell.gameObject.activeSelf || cell.Index < 0 || cell.Index >= _itemCount)
+                {
+                    continue;
+                }
+
+                var cellTransform = cell.RectTransform;
+                cellTransform.anchoredPosition = CalculateCellPosition(cell.Index);
+                cellTransform.sizeDelta = cellSize;
+            }
         }
 
         /// <summary>
